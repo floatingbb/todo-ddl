@@ -1,5 +1,9 @@
 # ToDo deadline list · 本地分享版
 
+[中文](#中文) | [English](#english)
+
+<a id="中文"></a>
+
 一个使用柔和配色的课程待办工作台。页面、样式和脚本全部包含在 `ToDo.html` 中，下载后直接用浏览器打开，无需安装依赖、构建项目、注册账号或配置服务器。
 
 > **这是本机保存的单文件程序，不支持账号登录或多设备自动同步。** 电脑、手机、不同浏览器之间的数据各自独立；相同 GitHub 账号、浏览器账号或同一个 HTML 文件，都不会让本程序自动同步任务。跨设备迁移需手动导出、导入 JSON。
@@ -111,3 +115,58 @@ README.md    功能、使用方法、数据与隐私限制
 ```
 
 使用原生 HTML / CSS / JavaScript 和浏览器 `localStorage`。不需要安装包管理器、运行构建命令或配置 API Key。修改文件后直接重新打开即可。
+
+---
+
+## English
+
+### ToDo Deadline List
+
+A course-based task dashboard with soft colors, deadline tracking, and progress summaries. The entire application is contained in **`ToDo.html`**: download it and open it in a modern browser, with no dependency installation, build step, registration, or server.
+
+**This is a local-only application. It has no account login or automatic synchronization between devices or browsers.**
+
+### Features
+
+- Add, rename, color, reorder, and filter courses.
+- Create and edit tasks with a course, description, high/medium/low importance, and optional deadline. The default deadline time is 23:59.
+- Track not-started, in-progress, and completed states, with completion timestamps and a collapsible completed section.
+- Combine course and status filters.
+- View overall completion statistics, course progress, and a deadline timeline with remaining or overdue time.
+- Customize the dashboard title, description, and theme colors; previews are saved only after confirmation.
+- Use a compact mobile layout, touch-friendly dialogs, and JSON backup/import.
+
+Incomplete tasks are sorted by deadline, with undated tasks last. Completed tasks are sorted by completion time, newest first. Importance is displayed as a label and does not determine sorting. Time indicators refresh every minute while the page is open.
+
+### Quick start
+
+1. Choose **Code → Download ZIP** and extract the repository.
+2. Open `ToDo.html` in a browser; GitHub's source viewer does not run the app.
+3. Use “管理课程” (Manage courses) to replace the two example courses.
+4. Use “添加任务” (Add task) to enter your tasks.
+5. Open “工作台设置” (Dashboard settings) to adjust the title and colors.
+
+The initial file contains two generic example courses and no tasks. It can run offline without external scripts, fonts, login services, or data APIs. JavaScript and `localStorage` must be available. Mobile file previewers may not execute the application or allow persistent storage.
+
+### Backups and migration
+
+Use “导出备份” (Export backup), or the mobile “…” menu, to download JSON containing courses, tasks, completion times, and settings. Import the backup on the target device.
+
+Import **merges** records: matching IDs use imported values, existing records absent from the backup remain, and identically named records with different IDs are not automatically deduplicated. Supported backups must be within 5 MB and pass format validation.
+
+### Storage and limitations
+
+- Records are stored in the current browser's `localStorage`, not written back into the HTML file.
+- Copying the HTML copies the program, not your records. The HTML is not a data backup.
+- Clearing browser data, using private browsing, renaming or moving a local file, or switching browser profiles may make records unavailable.
+- Manual JSON transfer is not live sync. Simultaneously editing multiple tabs may overwrite changes.
+- Deletion requires confirmation but has no recycle bin or undo. Courses with linked tasks cannot be deleted until those tasks are reassigned or removed.
+- There are no background reminders, system push notifications, emails, SMS, or calendar alerts after closing the page.
+- Deadlines use the device's local time zone; check them when traveling.
+- Local records are not encrypted or protected by an independent password.
+
+Before replacing the application file, export JSON and retain the same path, filename, browser, and profile where possible. Keep personal backups private.
+
+### Technology and privacy
+
+Built with plain HTML, CSS, JavaScript, and browser local storage. The shared source contains generic examples rather than the author's tasks or backups. It has no data-upload, analytics, cloud-sync, external-script, or external-font dependency. See the Chinese guide above for the full behavior table and storage-key details.
