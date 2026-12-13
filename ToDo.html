@@ -1398,6 +1398,42 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
 }
 @media(max-width:360px){.dashboard-grid{grid-template-columns:1fr}.account-actions{width:100%}}
 
+.plan-launch,.plan-sheet button,.plan-file{font:inherit;font-size:14px;cursor:pointer;border:1px solid #d6e0e9;background:#f5f9fd;color:#344c65;font-weight:600;border-radius:12px;padding:9px 13px;min-height:42px;line-height:1.45;white-space:normal}
+.plan-launch{margin:9px 0 4px}
+dialog.plan-sheet{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(540px,94vw);max-width:100%;max-height:88dvh;border:none;border-radius:22px;padding:0 20px 24px;background:#fff;color:#344556;overflow:auto;overscroll-behavior:contain;text-align:left;box-shadow:0 16px 80px #253a5330}
+.plan-sheet::backdrop{background:#14273d59}
+.plan-sheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;z-index:1;top:0;background:white;padding:14px 0 12px;font-size:19px}
+.plan-sheet h3,.plan-sheet summary{margin:14px 0 6px;color:#344556;font-weight:700;font-size:16px}
+.plan-sheet summary{cursor:pointer;line-height:1.5;padding:10px 0}
+.plan-sheet details{border-top:1px solid #e6edf5;margin-top:12px}
+.plan-sheet p,.plan-sheet small,.plan-sheet #dayList{display:block;white-space:pre-line;font-size:13px;color:#566e80;line-height:1.65;margin:8px 0}
+.plan-sheet input#phrase{display:block;width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #cbdce8;margin:8px 0}
+.plan-sheet button:hover,.plan-launch:hover,.plan-sheet button[aria-pressed=true]{background:#d8e9fb;color:#214365}
+.plan-sheet button,.plan-file{margin:3px 4px 3px 0}
+.plan-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.plan-week button{font-size:12px;padding:8px 0;margin:0;min-width:0;letter-spacing:-.4px}
+.plan-week b{display:block;font-size:17px;margin-top:4px}
+.plan-week button.heavy{color:#983a33;background:#ffebe8}
+.plan-week button[aria-pressed=true]{outline:2px solid #4c749b;outline-offset:-2px}
+.plan-row{display:flex;align-items:center;gap:5px;padding:7px 0;overflow-wrap:anywhere;border-bottom:1px solid #eef2f5}
+.plan-row span{flex:1;min-width:0}
+.plan-row button{flex:none;margin:0}
+.plan-row button:first-of-type{margin-left:auto}
+.plan-file{position:relative;display:inline-block;overflow:hidden;vertical-align:middle}
+.plan-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.plan-file:focus-within{outline:2px solid #527395}
+@media(max-width:760px){
+dialog.plan-sheet{width:100%;max-width:100vw;max-height:90dvh;inset:auto 0 0;margin:0;border-radius:20px 20px 0 0;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+.plan-sheet button,.plan-launch{min-height:44px;touch-action:manipulation}
+.plan-row{font-size:14px}
+.plan-row button{padding:8px}
+body:has(.plan-sheet[open]){overflow:hidden}
+.modal-layer .modal,.mobile-editor{overscroll-behavior:contain;scroll-padding-block:64px 100px}
+.modal-layer .modal-footer{position:sticky;bottom:0;z-index:2;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.modal-layer input,.mobile-editor input,.mobile-editor textarea,.modal-layer textarea,.plan-sheet input{font-size:16px!important;scroll-margin-block:75px}
+.event-actions-dialog button,.mobile-editor button,.modal-layer button{min-height:44px;touch-action:manipulation}
+}
+
 </style>
 <meta name="theme-color" content="#fffaf7">
 <style>
@@ -1811,7 +1847,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
         </button>
       </div>
 
-      <form id="taskForm">
+      <form id="taskForm"><label id="repeatLine">每周重复 · 含本次 <select id="repeatWeeks"><option value="1">不重复</option><option value="2">2 周</option><option value="3">3 周</option><option value="4">4 周</option><option value="5">5 周</option><option value="6">6 周</option><option value="7">7 周</option><option value="8">8 周</option><option value="9">9 周</option><option value="10">10 周</option><option value="11">11 周</option><option value="12">12 周</option><option value="13">13 周</option><option value="14">14 周</option><option value="15">15 周</option><option value="16">16 周</option></select></label>
         <input
           type="hidden"
           id="editingTaskId"
@@ -2255,6 +2291,10 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       low: "低重要性"
     };
 
+    const bundleKey="studybloom-local-bundle-v2";
+    let unsaved=false,bundle=null;
+    try{bundle=JSON.parse(localStorage.getItem(bundleKey)||'null')}catch{unsaved=true}
+    window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue=''}});
     let courses = loadData(
       COURSE_STORAGE_KEY,
       defaultCourses
@@ -2286,7 +2326,8 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
     let selectedStatus = "all";
 
     function loadData(key, fallback) {
-      const saved = localStorage.getItem(key);
+      if(bundle&&Object.hasOwn(bundle,key))return bundle[key];
+      let saved;try{saved=localStorage.getItem(key)}catch{unsaved=true}
 
       if (!saved) {
         return JSON.parse(JSON.stringify(fallback));
@@ -2299,10 +2340,14 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       }
     }
 
-    function saveData() {
-      localStorage.setItem(COURSE_STORAGE_KEY, JSON.stringify(courses));
-      localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(tasks));
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    function saveData() { remember();
+      try{
+        const payload=JSON.stringify({[COURSE_STORAGE_KEY]:courses,[TASK_STORAGE_KEY]:tasks,[SETTINGS_STORAGE_KEY]:settings});
+        try{localStorage.setItem(bundleKey,payload)}catch{localStorage.removeItem(historyKey);localStorage.setItem(bundleKey,payload);document.querySelector('#historyHint').textContent='空间不足，历史仅保留在本页'}
+        unsaved=false;
+      }catch{
+        unsaved=true;const warning='未保存到本机，请保持页面打开并导出备份';document.getElementById('syncStatus').textContent=warning;alert(warning);return false;
+      }
       document.getElementById("syncStatus").textContent = "已保存到本机 · " + new Date().toLocaleTimeString("zh-CN", {hour:"2-digit",minute:"2-digit"});
     }
     function escapeHtml(value) {
@@ -2319,7 +2364,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
     }
 
     function sortedCourses() {
-      return [...courses].sort((a, b) => {
+      return courses.filter(c=>!c.archived).sort((a, b) => {
         return a.order - b.order;
       });
     }
@@ -2606,7 +2651,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
     }
 
     function getVisibleTasks() {
-      return tasks.filter(task => {
+      return activeTasks().filter(task => {
         const matchesCourse =
           selectedCourseId === "all" ||
           task.courseId === selectedCourseId;
@@ -2692,7 +2737,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
         });
     }
 
-    function renderStats() {
+    function renderStats() { const tasks=activeTasks();
       const total = tasks.length;
 
       const completed = tasks.filter(
@@ -2922,7 +2967,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
     function renderTimeline() {
       const timeline = document.getElementById("timeline");
 
-      const events = tasks
+      const events = activeTasks()
         .filter(task => {
           return task.deadline && task.status !== "done";
         })
@@ -2989,7 +3034,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
         "visualTimeline"
       );
 
-      const events = tasks
+      const events = activeTasks()
         .filter(task => {
           return task.deadline && task.status !== "done";
         })
@@ -3332,6 +3377,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
     function updateCourseOptions() {
       const select = document.getElementById("taskCourse");
 
+      const previousCourse=select.value;
       select.innerHTML = sortedCourses()
         .map(course => `
           <option value="${course.id}">
@@ -3339,6 +3385,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
           </option>
         `)
         .join("");
+      if(previousCourse&&Array.from(select.options).some(o=>o.value===previousCourse))select.value=previousCourse;
     }
 
     function render() {
@@ -3465,7 +3512,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       return date ? `${date}T${time}` : "";
     }
 
-    function openNewTask() {
+    function openNewTask() { if(!sortedCourses().length){alert("请先添加或恢复课程");return} document.getElementById("repeatLine").hidden=false;
       document.getElementById(
         "taskModalTitle"
       ).textContent = "添加学习任务";
@@ -3493,7 +3540,7 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       document.getElementById("taskName").focus();
     }
 
-    function openEditTask(taskId) {
+    function openEditTask(taskId) { document.getElementById("repeatLine").hidden=true;
       const task = tasks.find(item => item.id === taskId);
 
       if (!task) {
@@ -3892,12 +3939,12 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
             Object.assign(task, taskData);
           }
         } else {
-          tasks.push({
-            id: `task-${Date.now()}`,
-            ...taskData,
-            status: "not-started",
-            completedAt: null
-          });
+          const weeks=Number(document.getElementById("repeatWeeks").value);
+          if(weeks>1&&!taskData.deadline){alert('重复任务需要截止日期');return}
+          for(let i=0;i<weeks;i++){
+            const deadline=i?coursePlan.date(i*7,new Date(taskData.deadline.slice(0,10)+'T12:00'))+taskData.deadline.slice(10):taskData.deadline;
+            tasks.push({id:'task-'+crypto.randomUUID(),...taskData,deadline,status:'not-started',completedAt:null});
+          }
         }
 
         saveData();
@@ -4152,6 +4199,92 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       "courseColorHex"
     );
 
+function plannerKit(kind,renderView,act){
+ const dialog=document.createElement('dialog');
+ dialog.className='plan-sheet';
+ const launch=document.createElement('button');
+ launch.type='button';launch.className='plan-launch';
+ launch.textContent=kind==='course'?'快速添加 · 本周截止':'今日专注 · 周计划';
+ const heading=document.getElementById('workbenchTitle');
+ heading.parentElement.after(launch);
+ document.body.append(dialog);
+ const quote=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const date=(delta=0,from=new Date())=>{const d=new Date(from);d.setDate(d.getDate()+delta);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ const item=(label,action,id='')=>'<button type="button" data-do="'+action+'" data-row="'+quote(id)+'">'+quote(label)+'</button>';
+ const open=()=>{dialog.innerHTML='<header><strong>'+(kind==='course'?'课程计划':'每日计划')+'</strong>'+item('关闭','close')+'</header>'+renderView({date,item,quote});if(!dialog.open)dialog.showModal()};
+ launch.onclick=open;
+ const download=data=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=kind+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const run=async(action,id,file)=>{try{if(action==='close')return dialog.close();let data;if(file){if(file.size>5000000)throw Error('文件过大');data=JSON.parse(await file.text())}
+ await act(action,id,{dialog,open,date,download,data})}catch(e){alert(e.message)}};
+ dialog.onclick=e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do,b.dataset.row)};
+ dialog.onchange=e=>{if(e.target.files?.length){run('read','',e.target.files[0]);e.target.value=''}};
+ return {open,date,launch};
+}
+function verifyPacket(p,kind){
+ if(p?.format!==kind||!Array.isArray(p.rows)||p.rows.length>10000||p.rows.some(t=>!t||typeof t.id!=='string'||!/^[\w-]{1,200}$/.test(t.id)||typeof t.done!=='boolean'||(kind==='course-v1'&&(typeof t.title!=='string'||typeof t.due!=='string')))||new Set(p.rows.map(t=>t.id)).size!==p.rows.length)throw Error('交换文件无效或含重复编号');
+ return p.rows
+}
+const fileLink='<label class="plan-file">导入联动文件<input type="file" accept=".json,application/json"></label>';
+
+function activeTasks(){const ids=new Set(courses.filter(c=>c.archived).map(c=>c.id));return tasks.filter(t=>!ids.has(t.courseId))}
+function snapshot(){return structuredClone({courses,tasks,settings})}
+let prior=snapshot(),undoStack=[],historyKey=window.plannerHistoryKey||'studybloom-history-v2';
+try{undoStack=JSON.parse(localStorage.getItem(historyKey)||'[]');if(!Array.isArray(undoStack))undoStack=[]}catch{}
+function remember(){
+ const now=snapshot();
+ if(JSON.stringify(prior)===JSON.stringify(now))return;
+ undoStack.unshift({at:Date.now(),data:prior});undoStack.length=Math.min(undoStack.length,8);prior=now;
+ try{localStorage.setItem(historyKey,JSON.stringify(undoStack))}catch{document.querySelector('#historyHint').textContent='历史版本仅保留在本页，建议导出备份。'}
+}
+function validateRows(x){
+ for(const k of ['courses','tasks'])if(!Array.isArray(x?.[k])||x[k].some(v=>!v||typeof v.id!=='string'||!/^[\w-]{1,200}$/.test(v.id)||typeof v.name!=='string')||new Set(x[k].map(v=>v.id)).size!==x[k].length)throw Error('课程或任务编号重复，或记录格式不正确。未导入。');
+ if(!x.settings||typeof x.settings!=='object'||Array.isArray(x.settings)||x.courses.some(c=>!/^#[a-f0-9]{6}$/i.test(c.color))||x.tasks.some(t=>typeof t.courseId!=='string'||!['high','medium','low'].includes(t.priority)||!['not-started','done','blocked','in-progress'].includes(t.status)||t.deadline&&isNaN(Date.parse(t.deadline))))throw Error('备份内容不完整，未导入')
+}
+window.checkPlannerRows=validateRows;
+function coursePacket(){return {format:'course-v1',rows:activeTasks().map(t=>({id:t.id,title:(getCourse(t.courseId)?.name||'课程')+' · '+t.name,due:t.deadline||'',done:t.status==='done'}))}}
+function receiveProgress(p){
+ const map=new Map(verifyPacket(p,'progress-v1').map(r=>[r.id,r.done]));
+ const changed=activeTasks().filter(t=>map.has(t.id)&&map.get(t.id)!==(t.status==='done'));
+ if(!changed.length){alert('完成状态一致，无需修改。');return true}
+ if(!confirm('按每日事件更新 '+changed.length+' 项完成状态？\n'+changed.slice(0,8).map(t=>(map.get(t.id)?'完成 · ':'重新打开 · ')+t.name).join('\n')))return false;
+ for(const t of changed){t.status=map.get(t.id)?'done':'not-started';t.completedAt=map.get(t.id)?new Date().toISOString():null}
+ saveData();render();return true
+}
+function quickTask(text,date){
+ text=text.trim();if(!text)throw Error('先输入一条任务');
+ const course=courses.filter(c=>!c.archived).sort((a,b)=>b.name.length-a.name.length).find(c=>text.toLowerCase().includes(c.name.toLowerCase())||c.name.match(/[a-z]{2,}\s*\d{2,}/i)?.[0]&&text.toLowerCase().replaceAll(' ','').includes(c.name.match(/[a-z]{2,}\s*\d{2,}/i)[0].toLowerCase().replaceAll(' ','')));
+ const day=text.match(/今天|明天|后天|(?:下|本)?周[一二三四五六日天]|\d{4}-\d\d-\d\d/);
+ let due='';
+ if(day){const d=day[0],w=(new Date().getDay()+6)%7;
+ if(d.includes('周')){let off='一二三四五六日'.indexOf(d.slice(-1).replace('天','日'))-w;if(d.startsWith('下')||off<0&&!d.startsWith('本'))off+=7;due=date(off)}
+ else due=d.includes('-')?d:date(['今天','明天','后天'].indexOf(d));
+ text=text.replace(d,'')}
+ const time=text.match(/(上午|下午|晚上|中午|早上)?\s*(\d{1,2})(?:[:：](\d{2})|点(半|\d{1,2}分?)?)/);
+ let clock='23:59';
+ if(time){let h=+time[2],m=time[3]||time[4]||'0';if(['下午','晚上','中午'].includes(time[1])&&h<12)h+=12;
+ m=m==='半'?30:parseInt(m);if(h>23||m>59)throw Error('请检查时间');clock=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');text=text.replace(time[0],'');if(!due)due=date()}
+ return {course,due,clock,name:text.trim()}
+}
+const coursePlan=plannerKit('course',({item,date,quote})=>{
+ const pending=activeTasks().filter(t=>t.status!=='done'&&t.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+ return '<label>快速添加<input id="phrase" placeholder="下周五晚上11点交 ME340 Lab8"></label>'+item('识别并确认','quick')+
+ '<h3>未来七天 · 未完成</h3><div class="plan-week">'+Array.from({length:7},(_,i)=>{const day=date(i),n=pending.filter(t=>t.deadline.startsWith(day)).length;return '<button data-do="due" data-row="'+day+'" class="'+(n>=3?'heavy':'')+'">'+(i?day.slice(5):'今天')+'<b>'+n+'</b></button>'}).join('')+'</div><small>同一天有 3 项及以上标红。点击日期查看。</small><div id="dayList"></div>'+
+ '<h3>每日事件</h3>'+item('导出课程任务','send')+fileLink+'<p>将任务文件导入每日事件。收到进度文件后，在这里导入完成状态。</p>'+
+ '<details><summary>课程归档与恢复</summary><p>归档后隐藏课程和任务，原始记录保留。</p>'+item('归档本学期全部课程','semester')+courses.map(c=>'<div class="plan-row">'+quote(c.name)+item(c.archived?'恢复':'归档','archive',c.id)+'</div>').join('')+'</details>'+
+ '<details><summary>撤销与历史版本 · '+undoStack.length+'</summary><p>最近 8 次本机修改前的快照，恢复会替换当前列表。</p>'+undoStack.map((v,i)=>'<div class="plan-row">'+quote(new Date(v.at).toLocaleString())+item(i?'恢复':'撤销上次修改','undo',i)+'</div>').join('')+'</details>'
+},(a,id,{dialog,open,date,download,data})=>{
+ if(a==='quick'){const q=quickTask(dialog.querySelector('#phrase').value,date);if(!courses.some(c=>!c.archived))throw Error('请先添加或恢复课程');dialog.close();openNewTask();document.getElementById('taskName').value=q.name;const select=document.getElementById('taskCourse');if(q.course)select.value=q.course.id;else{select.prepend(new Option('请选择课程',''));select.value=''}document.getElementById('taskDeadlineDate').value=q.due;document.getElementById('taskDeadlineTime').value=q.clock;return}
+ if(a==='due'){dialog.querySelector('#dayList').textContent=activeTasks().filter(t=>t.status!=='done'&&t.deadline?.startsWith(id)).map(t=>t.deadline.slice(11,16)+' '+t.name).join('\n')||'当天没有待交任务';return}
+ if(a==='send')return download(coursePacket());
+ if(a==='read'){receiveProgress(data);return open()}
+ if(a==='semester'){if(!confirm('归档所有当前课程和任务？可按课程恢复。'))return;courses.forEach(c=>c.archived=true)}
+ if(a==='archive'){const c=getCourse(id);c.archived=!c.archived}
+ if(a==='undo'){if(!confirm('恢复整个列表到这个版本？当前状态也会留在历史中。'))return;const s=structuredClone(undoStack[+id].data);validateRows(s);({courses,tasks,settings}=s)}
+ selectedCourseId='all';saveData();render();open()
+});
+coursePlan.launch.insertAdjacentHTML('afterend','<small id="historyHint" role="status"></small>');
+
+
     globalThis.applyLocalBackup = data => {
       courses = data.courses; tasks = data.tasks;
       settings = {...defaultSettings, ...data.settings};
@@ -4228,7 +4361,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeTools();
 });
 actions.addEventListener('click', event => {
-  if (event.target.closest('button,a')) closeTools();
+  if (event.target.closest?.('button,a')) closeTools();
 });
 mobileView.addEventListener('change', fitLayout);
 fitLayout();
@@ -4262,7 +4395,7 @@ fitLayout();
       if (!fileInput.files?.[0]) return;
       if (fileInput.files[0].size > 5 * 1024 * 1024) throw Error("备份文件过大，请选择 5 MB 以内的 JSON。");
       const data = JSON.parse(await fileInput.files[0].text());
-      validateBackup(data);
+      validateBackup(data);window.checkPlannerRows(data);
       if (!confirm("将备份合并到当前浏览器；相同编号的记录以备份为准。继续？")) return;
       const current = globalThis.currentLocalBackup();
       const mergeRows = (existing,incoming) => [...new Map([...existing,...incoming].map(x=>[x.id,x])).values()];
@@ -4271,7 +4404,7 @@ fitLayout();
         tasks:mergeRows(current.tasks,data.tasks.map(t=>({...t,status:t.status==="blocked"?"not-started":t.status,completedAt:t.completedAt||null}))),
         settings:{...current.settings,...data.settings}
       });
-      saveData();
+      if(saveData()===false)return;
       alert("备份已导入并保存到当前浏览器。其他设备需手动导入同一份备份。");
     } catch (error) { alert(error.message || "导入失败，请检查备份文件。"); }
     finally { fileInput.value = ""; }
