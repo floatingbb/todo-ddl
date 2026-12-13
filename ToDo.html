@@ -4166,11 +4166,22 @@ html {overflow-x:clip} .main,.content-grid,.panel,.topbar {min-width:0}
       每分钟刷新一次剩余时间和逾期时间。
       这样页面打开时，时间会自动更新。
     */
-    setInterval(() => {
+    function refreshDeadlineViews() {
       renderTasks();
       renderTimeline();
       renderVisualTimeline();
-    }, 60000);
+    }
+    let deadlineTimer;
+    function scheduleDeadlineViews() {
+      clearInterval(deadlineTimer);
+      if (document.hidden) return;
+      deadlineTimer = setInterval(refreshDeadlineViews, 60000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      scheduleDeadlineViews();
+      if (!document.hidden) refreshDeadlineViews();
+    });
+    scheduleDeadlineViews();
   </script>
 <script>
 (() => {
